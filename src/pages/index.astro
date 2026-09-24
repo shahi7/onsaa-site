@@ -413,4 +413,15 @@ d88P     888  "Y8888P88 d88P     888 8888888 888    Y888  "Y8888P"     888      
       oscillator.stop(audioContext.currentTime + 1);
     });
   });
+
+  // click response for mobile
+  const trilliumControl = document.getElementById("trillium-control");
+
+  trilliumControl?.addEventListener("click", () => {
+    const isOpen =
+      trilliumControl.getAttribute("aria-expanded") === "true";
+
+    trilliumControl.setAttribute("aria-expanded", String(!isOpen));
+    trilliumControl.classList.toggle("is-open", !isOpen);
+  });
 </script>
