@@ -71,18 +71,9 @@ const links = [
   const toggle = document.querySelector(".menu-toggle");
   const nav = document.querySelector("#site-nav");
 
-  function setMenuOpen(isOpen: boolean) {
-    toggle?.setAttribute("aria-expanded", String(isOpen));
-    nav?.classList.toggle("is-open", isOpen);
-  }
-
-  toggle?.addEventListener("click", (event) => {
-    event.stopPropagation();
-
-    const isOpen =
-      toggle.getAttribute("aria-expanded") === "true";
-
-    setMenuOpen(!isOpen);
+  toggle?.addEventListener("click", () => {
+    const isOpen = nav?.classList.toggle("is-open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
   });
 
   // click off menu -> closes on mobile
@@ -93,7 +84,7 @@ const links = [
       return;
     }
 
-    const clickedInsideMenu = target.closest("#main-navigation");
+    const clickedInsideMenu = target.closest("#site-nav");
     const clickedToggle = target.closest("#menu-toggle");
 
     if (!clickedInsideMenu && !clickedToggle) {
