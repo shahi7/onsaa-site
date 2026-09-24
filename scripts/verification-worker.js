@@ -1,10 +1,14 @@
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzER3j3__BhPZPQXMEVcipD58Gay-jOa0ET5Evb5tDQs9XCxnciV4eS0N3_X6ScnTfPhQ/exec";
-const APP_ORIGIN = "onsaa.org"; 
+const APP_ORIGIN = "https://onsaa.org";
+const TRUSTED_ORIGINS = new Set([
+  APP_ORIGIN,
+  "https://www.onsaa.org",
+  "https://onsaa-site.pages.dev",
+]);
 
 function isTrustedOrigin(request) {
   const origin = request.headers.get("Origin");
-
-  return origin === APP_ORIGIN;
+  return TRUSTED_ORIGINS.has(origin);
 }
 
 function appsScriptUrl(url, env) {
@@ -13,16 +17,21 @@ function appsScriptUrl(url, env) {
   return target.toString();
 }
 
-function isTrustedOrigin(request) {
+function corsHeadersFor(request) {
   const origin = request.headers.get("Origin");
 
-  return origin === APP_ORIGIN;
-}
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Credentials": "true",
+    "Vary": "Origin",
+  };
 
-function appsScriptUrl(url, env) {
-  const target = new URL(APPS_SCRIPT_URL + url.search);
-  target.searchParams.set("internal_secret", env.INTERNAL_SECRET);
-  return target.toString();
+  if (TRUSTED_ORIGINS.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+
+  return headers;
 }
 
 export default {
@@ -30,12 +39,7 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    const corsHeaders = {
-      "Access-Control-Allow-Origin": APP_ORIGIN,
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Allow-Credentials": "true",
-    };
+    const corsHeaders = corsHeadersFor(request);
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
@@ -204,8 +208,8 @@ export default {
             "; Path=/" +
             "; Max-Age=3600" +
             "; HttpOnly" + // cookie; frontend/JS cannot see token
-            // "; Secure" + // add for production
-            "; SameSite=Lax" // replace Lax with None for production
+            "; Secure" + // add for production
+            "; SameSite=None" // replace Lax with None for production
         }
       });
     }
@@ -308,6 +312,34 @@ export default {
           ...corsHeaders
         }
       });
+    }
+
+    // basic rate limiting; email verification
+    if (
+      request.method === "POST" &&
+      url.searchParams.get("action") === "request-verify"
+    ) {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+
+      const { success } = await env.ONSAA_LIMITER.limit({
+        key: `verify:${ip}`,
+      });
+
+      if (!success) {
+        return new Response(
+          JSON.stringify({
+            error: "Too many verification requests. Please wait a minute and try again."
+          }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              ...corsHeaders,
+              "Retry-After": "60"
+            }
+          }
+        );
+      }
     }
 
     // proxy to Apps Script
