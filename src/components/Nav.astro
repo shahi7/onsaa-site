@@ -73,7 +73,6 @@ const links = [
 
   function setMenuOpen(isOpen) {
     toggle?.setAttribute("aria-expanded", String(isOpen));
-    sideTabs?.classList.toggle("is-open", isOpen);
   }
 
   toggle?.addEventListener("click", (event) => {
