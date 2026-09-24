@@ -2,45 +2,144 @@ const SPREADSHEET_ID = "1YNnDNz4w_Tu9DDZckf_jtRn-6e4aUKPd8WocnlW22o0";
 
 // allowlist of Canadian higher-ed domains + .edu
 const ALLOWED_DOMAINS = [
-  "mail.utoronto.ca",
-  "utoronto.ca",
-  "mcgill.ca",
-  "ubc.ca",
-  "queensu.ca",
-  "yorku.ca",
-  "carleton.ca",
-  "uottawa.ca",
-  "ualberta.ca",
-  "ucalgary.ca",
-  "umanitoba.ca",
-  "usask.ca",
-  "mun.ca",
-  "upei.ca",
-  "acadiau.ca",
-  "dal.ca",
-  "concordia.ca",
-  "mcmaster.ca",
-  "uwaterloo.ca",
-  "uoguelph.ca",
-  "uwindsor.ca",
-  "brocku.ca",
-  "laurier.ca",
-  "ocad.ca",
-  "ryerson.ca",
-  "tmu.ca",
-  "sfu.ca",
-  "uvic.ca",
-  "unbc.ca",
-  "viu.ca",
-  "kpu.ca",
-  "bcit.ca",
-  "langara.ca",
-  "capilanou.ca",
-  "emilycarr.ca"
+	"acadiau.ca",		
+	"assumptionu.ca",		
+	"athabascau.ca",		
+	"bcit.ca",		
+	"bcou.ca",		
+	"boothcollege.ca",		
+	"bowvalleycollege.ca",		
+	"brandonu.ca",		
+	"brocku.ca",		
+	"capilanou.ca",		
+	"carleton.ca",		
+	"cbu.ca",		
+	"ccbc.ca",		
+	"cegepdrummond.ca",		
+	"cegepmontpetit.ca",		
+	"centennialcollege.ca",		
+	"citecollegiale.ca",		
+	"columbiacollege.ca",		
+	"concordia.ca",		
+	"cus.ca",		
+	"cuslm.ca",		
+	"dal.ca",		
+	"devry.ca",		
+	"ecuad.ca",		
+	"etsmtl.ca",		
+	"fanshaweonline.ca",		
+	"firstnationsuniversity.ca",		
+	"hec.ca",		
+	"humbermail.ca",		
+	"inrs.ca",		
+	"lakeheadu.ca",		
+	"laurentian.ca",		
+	"mcgill.ca",		
+	"mcmaster.ca",		
+	"mohawkcollege.ca",		
+	"msvu.ca",		
+	"mta.ca",		
+	"mun.ca",		
+	"myseneca.ca",		
+	"mytru.ca",		
+	"nait.ca",		
+	"nbcc.ca",		
+	"nipissingu.ca",		
+	"nscc.ca",		
+	"ocad.ca",		
+	"polymtl.ca",		
+	"queensu.ca",		
+	"questu.ca",		
+	"redeemer.ca",		
+	"rmc.ca",		
+	"royalroads.ca",		
+	"rrc.ca",		
+	"ryerson.ca",		
+	"sait.ca",		
+	"saskpolytech.ca",		
+	"saultcollege.ca",		
+	"sfu.ca",		
+	"stfx.ca",		
+	"stmarys.ca",		
+	"stthomasu.ca",		
+	"stu.ca",		
+	"trentu.ca",		
+	"tru.ca",		
+	"twu.ca",		
+	"ualberta.ca",		
+	"ubc.ca",		
+	"ubishops.ca",		
+	"ucalgary.ca",		
+	"ufv.ca",		
+	"ulaval.ca",		
+	"uleth.ca",		
+	"umanitoba.ca",		
+	"umoncton.ca",		
+	"umontreal.ca",		
+	"unb.ca",		
+	"unbc.ca",		
+	"unbsj.ca",		
+	"universitycanadawest.ca",		
+	"uoguelph.ca",		
+	"uoit.ca",		
+	"uottawa.ca",		
+	"upei.ca",		
+	"uqac.ca",		
+	"uqam.ca",		
+	"uqo.ca",		
+	"uqtr.ca",		
+	"uquebec.ca",		
+	"uregina.ca",		
+	"usask.ca",		
+	"usherb.ca",		
+	"usherbrooke.ca",		
+	"ustpaul.ca",		
+	"utoronto.ca",		
+	"uvic.ca",		
+	"uwaterloo.ca",		
+	"uwindsor.ca",		
+	"uwinnipeg.ca",		
+	"uwo.ca",		
+	"vcc.ca",		
+	"viu.ca",		
+	"wlu.ca",		
+	"yorku.ca",		
 ];
+
+
+const INTERNAL_SECRET =
+  PropertiesService.getScriptProperties()
+    .getProperty("INTERNAL_SECRET");
+
+
+function hasValidInternalSecret(e) {
+  const supplied = String(e.parameter.internal_secret || "");
+
+  return (
+    INTERNAL_SECRET &&
+    supplied &&
+    supplied === INTERNAL_SECRET
+  );
+}
+
+
+// preventing formula injections
+function sanitizeCell(value) {
+  const text = String(value ?? "");
+  if (/^[=+\-@\t\r]/.test(text)) {
+    return "'" + text;
+  }
+  return text;
+}
+
 
 // entry point for POST requests
 function doPost(e) {
+  // prevent direct exec
+  if (!hasValidInternalSecret(e)) {
+    return jsonResp({ error: "Unauthorized" });
+  }
+
   const action = e.parameter.action;
 
   if (action === "request-verify") {
@@ -60,20 +159,21 @@ function doPost(e) {
 
 // entry point for GET requests
 function doGet(e) {
+  // prevent direct exec
+  if (!hasValidInternalSecret(e)) {
+    return jsonResp({ error: "Unauthorized" });
+  }
+  
   const action = e.parameter.action;
   const token = e.parameter.token;
-  const email = e.parameter.email;
+  // const email = e.parameter.email;
 
   if (action === "list-exemptions") {
     return handleListExemptions();
   }
 
-  if (action === "verify-email" && token && email) {
-    return handleVerifyEmail(token, email, e.parameter.scope);
-  }
-
-  if (action === "check-verify" && email) {
-    return handleCheckVerify(email.toLowerCase().trim());
+  if (action === "verify-email" && token) { // change
+    return handleVerifyEmail(token);
   }
 
   return jsonResp({ status: "ok" });
@@ -94,12 +194,7 @@ function handleListExemptions() {
 
   const headers = data[0];
   const items = data.slice(1).map((row) => ({
-    institution: row[headers.indexOf("institution")] || "",
-    course_code: row[headers.indexOf("course_code")] || "",
-    course_name: row[headers.indexOf("course_name")] || "",
-    exemption_type: row[headers.indexOf("exemption_type")] || "",
-    description: row[headers.indexOf("description")] || "",
-    info: row[headers.indexOf("info")] || ""
+    institution: row[headers.indexOf("institution")] || "",    course_code: row[headers.indexOf("course_code")] || "",    course_name: row[headers.indexOf("course_name")] || "",    exemption_type: row[headers.indexOf("exemption_type")] || "",    description: row[headers.indexOf("description")] || "",    info: row[headers.indexOf("info")] || ""
   }));
 
   return jsonResp({ items });
@@ -135,13 +230,13 @@ function handleReport(e) {
     row.other_explanation = params.other_explanation || "";
     row.reporter_email = email;
 
-    // 5 submissions per hour per email
+    /* 5 submissions per hour per email
     const limit = checkEmailRateLimit(email, 3600000, 5);
     if (!limit.allowed) {
       return jsonResp({ error: limit.error }, 429);
-    }
+    } */
     
-    const rowData = headers.map(h => row[h] ?? "");
+    const rowData = headers.map(h => sanitizeCell(row[h]));
 
     sheet.appendRow(rowData);
 
@@ -194,13 +289,13 @@ function handleSubmitExemption(e) {
     row.info = params.info || "";
     row.email_verified = "TRUE";
 
-    // 5 submissions per hour per email
+    /* 5 submissions per hour per email
     const limit = checkEmailRateLimit(email, 3600000, 5);
     if (!limit.allowed) {
       return jsonResp({ error: limit.error }, 429);
-    }
+    } */
 
-    const rowData = headers.map(h => row[h] ?? "");
+    const rowData = headers.map(h => sanitizeCell(row[h]));
 
     sheet.appendRow(rowData);
 
@@ -263,21 +358,6 @@ function checkEmailRateLimit(email, windowMs, maxPerWindow) {
   return { allowed: true };
 }
 
-/* helper: checking for duplicate submissions; UPDATE: valid dupicates are possible
-function duplicateRow(checkRow) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName("Submissions"); 
-
-  var lastRow = sheet.getLastRow();
-
-  // loop from the last row up to row 2; assuming duplicate submissions are more likely back to back
-  for (var i = lastRow; i >= 2; i--) {
-    var rowValues = sheet.getRange(i, 1, 1, sheet.getLastColumn()).getValues();
-    // each set of course : institution : exemption : email type must be unique 
-    if ((checkRow[0] === rowValues[0]) & (checkRow[1] === rowValues[1]) & (checkRow[3] === rowValues[3]))
-  }
-}
-*/
 
 // helper: JSON response
 function jsonResp(data, status = 200) {
@@ -300,14 +380,7 @@ function getVerifSheet() {
   if (!sheet) {
     sheet = ss.insertSheet("verifications");
     sheet.appendRow([
-      "email",
-      "token",
-      "scope",
-      "verified",
-      "created_at",
-      "expires_at",
-      "session_token",
-      "session_expires_at"
+      "email",      "token",      "scope",      "verified",      "created_at",      "expires_at",      "session_token",      "session_expires_at"
     ]);
   }
   return sheet;
@@ -361,7 +434,7 @@ function handleRequestVerify(e) {
       });
     }
 
-    const verificationLimit = checkEmailRateLimit(
+    /* const verificationLimit = checkEmailRateLimit(
       "verify:" + email,
       60 * 60 * 1000,
       5
@@ -372,7 +445,7 @@ function handleRequestVerify(e) {
         { error: "Too many verification emails requested. Please try again later." },
         429
       );
-    }
+    } */
 
     const token = Utilities.getUuid();
     const createdAt = new Date();
@@ -390,15 +463,12 @@ function handleRequestVerify(e) {
     ]);
 
     const verifyUrl =
-      "https://autumn-term-3542.chrollobrollo.workers.dev/exemption/verify" +
-      "?token=" + encodeURIComponent(token) +
-      "&email=" + encodeURIComponent(email) +
-      "&scope=" + encodeURIComponent(scope);
+      "https://verify.onsaa.workers.dev/exemption/verify" +
+      "?token=" + encodeURIComponent(token);
 
     GmailApp.sendEmail(
       email,
-      "Verify your email – Academic Exemption Tracker",
-      "Click the link to verify your email: " + verifyUrl,
+      "Verify your email – sAcademic Exemption Tracker",      "Click the link to verify your email: " + verifyUrl,
       {
         htmlBody:
           "<p>Click the link below to verify your email address:</p>" +
@@ -414,7 +484,7 @@ function handleRequestVerify(e) {
 }
 
 // handle email verification request (request-verify)
-function handleVerifyEmail(token, email, scope) {
+function handleVerifyEmail(token) {
   const sheet = getVerifSheet();
   const data = sheet.getDataRange().getValues();
   const headers = data[0];
@@ -427,16 +497,14 @@ function handleVerifyEmail(token, email, scope) {
   const sessionTokenIdx = headers.indexOf("session_token");
   const sessionExpiresIdx = headers.indexOf("session_expires_at");
 
-  const normalizedEmail = String(email || "").toLowerCase().trim();
-
   for (let i = 1; i < data.length; i++) {
     const row = data[i];
 
     const matches =
       row[tokenIdx] === token &&
-      row[scopeIdx] === scope &&
-      String(row[emailIdx]).toLowerCase().trim() === normalizedEmail &&
-      String(row[verifiedIdx]).toUpperCase() !== "TRUE" &&
+      /* row[scopeIdx] === scope &&  // unique token is sufficient 
+      String(row[emailIdx]).toLowerCase().trim() === normalizedEmail && */
+      String(row[verifiedIdx]).toUpperCase() !== "TRUE" && 
       new Date(row[expiresIdx]) > new Date();
 
     if (!matches) continue;
@@ -457,6 +525,8 @@ function handleVerifyEmail(token, email, scope) {
 
     return jsonResp({
       verified: true,
+      email: String(row[emailIdx]).toLowerCase().trim(),
+      scope: String(row[scopeIdx]),
       sessionToken
     });
   }
