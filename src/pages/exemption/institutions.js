@@ -253,7 +253,7 @@ export const ALLOWED_INSTITUTIONS = [
 
 ];
 
-export const INSTITUTIONAL_EMAIL_DOMAINS = [
+export const ALLOWED_DOMAINS = [
   	
 	"acadiau.ca",
 		
