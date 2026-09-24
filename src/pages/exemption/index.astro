@@ -503,6 +503,8 @@ import {
 
         if (!items.length) {
           institutionsList.innerHTML = "<p>No exemptions submitted yet.</p>";
+          // remove search bar 
+          courseSearch.style.display = "none"
           return;
         }
 
