@@ -1,6 +1,7 @@
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzER3j3__BhPZPQXMEVcipD58Gay-jOa0ET5Evb5tDQs9XCxnciV4eS0N3_X6ScnTfPhQ/exec";
+const APP_ORIGIN = "https://onsaa.org";
 const TRUSTED_ORIGINS = new Set([
-  "https://onsaa.org",
+  APP_ORIGIN,
   "https://www.onsaa.org",
   "https://onsaa-site.pages.dev",
 ]);
@@ -16,17 +17,29 @@ function appsScriptUrl(url, env) {
   return target.toString();
 }
 
+function corsHeadersFor(request) {
+  const origin = request.headers.get("Origin");
+
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Credentials": "true",
+    "Vary": "Origin",
+  };
+
+  if (TRUSTED_ORIGINS.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+
+  return headers;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    const corsHeaders = {
-      "Access-Control-Allow-Origin": APP_ORIGIN,
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Allow-Credentials": "true",
-    };
+    const corsHeaders = corsHeadersFor(request);
 
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204, headers: corsHeaders });
@@ -195,8 +208,8 @@ export default {
             "; Path=/" +
             "; Max-Age=3600" +
             "; HttpOnly" + // cookie; frontend/JS cannot see token
-            // "; Secure" + // add for production
-            "; SameSite=Lax" // replace Lax with None for production
+            "; Secure" + // add for production
+            "; SameSite=None" // replace Lax with None for production
         }
       });
     }
@@ -303,7 +316,7 @@ export default {
 
     // basic rate limiting; email verification
     if (
-      request.method === "GET" &&
+      request.method === "POST" &&
       url.searchParams.get("action") === "request-verify"
     ) {
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
