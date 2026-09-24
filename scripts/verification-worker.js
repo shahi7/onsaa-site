@@ -1,22 +1,13 @@
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzER3j3__BhPZPQXMEVcipD58Gay-jOa0ET5Evb5tDQs9XCxnciV4eS0N3_X6ScnTfPhQ/exec";
-const APP_ORIGIN = "onsaa.org"; 
+const TRUSTED_ORIGINS = new Set([
+  "https://onsaa.org",
+  "https://www.onsaa.org",
+  "https://onsaa-site.pages.dev",
+]);
 
 function isTrustedOrigin(request) {
   const origin = request.headers.get("Origin");
-
-  return origin === APP_ORIGIN;
-}
-
-function appsScriptUrl(url, env) {
-  const target = new URL(APPS_SCRIPT_URL + url.search);
-  target.searchParams.set("internal_secret", env.INTERNAL_SECRET);
-  return target.toString();
-}
-
-function isTrustedOrigin(request) {
-  const origin = request.headers.get("Origin");
-
-  return origin === APP_ORIGIN;
+  return TRUSTED_ORIGINS.has(origin);
 }
 
 function appsScriptUrl(url, env) {
@@ -308,6 +299,34 @@ export default {
           ...corsHeaders
         }
       });
+    }
+
+    // basic rate limiting; email verification
+    if (
+      request.method === "GET" &&
+      url.searchParams.get("action") === "request-verify"
+    ) {
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+
+      const { success } = await env.ONSAA_LIMITER.limit({
+        key: `verify:${ip}`,
+      });
+
+      if (!success) {
+        return new Response(
+          JSON.stringify({
+            error: "Too many verification requests. Please wait a minute and try again."
+          }),
+          {
+            status: 429,
+            headers: {
+              "Content-Type": "application/json",
+              ...corsHeaders,
+              "Retry-After": "60"
+            }
+          }
+        );
+      }
     }
 
     // proxy to Apps Script
