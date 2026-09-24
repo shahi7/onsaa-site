@@ -103,6 +103,8 @@ Images imported from `src/assets/` are resized and re-encoded at build time by
 full-size photo in and the build produces a web-sized version — the original is
 never served.
 
+Background Image source: https://unsplash.com/photos/a-black-and-white-photo-of-a-walkway-bWXMh1a9rVw
+
 Use the `<Image>` component rather than a plain `<img>`:
 
 ```astro
