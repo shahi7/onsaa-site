@@ -71,8 +71,33 @@ const links = [
   const toggle = document.querySelector(".menu-toggle");
   const nav = document.querySelector("#site-nav");
 
-  toggle?.addEventListener("click", () => {
-    const isOpen = nav?.classList.toggle("is-open");
-    toggle.setAttribute("aria-expanded", String(isOpen));
+  function setMenuOpen(isOpen) {
+    toggle?.setAttribute("aria-expanded", String(isOpen));
+    sideTabs?.classList.toggle("is-open", isOpen);
+  }
+
+  toggle?.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const isOpen =
+      toggle.getAttribute("aria-expanded") === "true";
+
+    setMenuOpen(!isOpen);
+  });
+
+  // click off menu -> closes on mobile
+  document.addEventListener("click", (event) => {
+  const target = event.target;
+
+    if (!(target instanceof Element)) {
+      return;
+    }
+
+    const clickedInsideMenu = target.closest("#main-navigation");
+    const clickedToggle = target.closest("#menu-toggle");
+
+    if (!clickedInsideMenu && !clickedToggle) {
+      setMenuOpen(false);
+    }
   });
 </script>
