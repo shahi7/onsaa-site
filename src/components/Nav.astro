@@ -88,7 +88,7 @@ const links = [
     const clickedToggle = target.closest("#menu-toggle");
 
     if (!clickedInsideMenu && !clickedToggle) {
-      toggle.setAttribute("aria-expanded", "false");
+      toggle?.setAttribute("aria-expanded", "false");
     }
   });
 </script>
