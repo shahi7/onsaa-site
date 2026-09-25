@@ -426,34 +426,3 @@ d88P     888  "Y8888P88 d88P     888 8888888 888    Y888  "Y8888P"     888      
   });
 </script>
 
-<style is:global>
-  @media (max-width: 900px) {
-    html:has(.hero),
-    body:has(.hero) {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    body:has(.hero) {
-      position: fixed;
-      inset: 0;
-    }
-
-    .hero {
-      width: 100%;
-      height: 100dvh;
-      min-height: 100dvh;
-      overflow: hidden;
-    }
-
-    .hero .content {
-      width: 100%;
-      height: 100dvh;
-      min-height: 100dvh;
-      overflow: hidden;
-    }
-  }
-</style>

@@ -92,7 +92,11 @@ const {
 } = Astro.props;
 
 const pageClass =
-  variant === "hero" ? "page" : variant === "form" ? "page page-form" : "page page-inner";
+  variant === "hero"
+    ? "page page-hero"
+    : variant === "form"
+      ? "page page-form"
+      : "page page-inner";
 
 // The hero scrolls normally; inner/form pages lock the viewport and scroll
 // inside .page-shell. The old pages did this with `html, body { overflow:
