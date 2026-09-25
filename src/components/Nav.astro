@@ -89,6 +89,7 @@ const links = [
 
     if (!clickedInsideMenu && !clickedToggle) {
       toggle?.setAttribute("aria-expanded", "false");
+       nav?.classList.toggle("is-open", false);
     }
   });
 </script>
