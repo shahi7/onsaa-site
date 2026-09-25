@@ -40,6 +40,16 @@ const headingId = "form-heading";
       <p>{blurb}</p>
     </header>
 
+    <p class="form-fallback">
+      If the form does not load below, open the{" "}
+      <a
+        href={src.replace("?embedded=true", "")}
+        target="_blank"
+        rel="noopener noreferrer"
+      >Google Form</a>
+      {" "}directly.
+    </p>
+
     <div class="form-card">
       <iframe
         class="embedded-form"
@@ -106,5 +116,25 @@ const headingId = "form-heading";
     .embedded-form {
       min-height: var(--form-min-height-mobile, 2300px);
     }
+  }
+
+  .form-fallback {
+    margin: 0.5rem 0 1.25rem;
+    color: rgba(237, 255, 248, 0.72);
+    font-size: 1rem;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .form-fallback a {
+    color: var(--accent, #ff3b30);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .form-fallback a:hover,
+  .form-fallback a:focus-visible {
+    color: var(--text, #edfff8);
   }
 </style>
