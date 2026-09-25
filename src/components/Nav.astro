@@ -85,11 +85,11 @@ const links = [
     }
 
     const clickedInsideMenu = target.closest("#site-nav");
-    const clickedToggle = target.closest("#menu-toggle");
+    const clickedToggle = target.closest(".menu-toggle");
 
     if (!clickedInsideMenu && !clickedToggle) {
       toggle?.setAttribute("aria-expanded", "false");
-       nav?.classList.toggle("is-open", false);
+       nav?.classList.remove("is-open");
     }
   });
 </script>
