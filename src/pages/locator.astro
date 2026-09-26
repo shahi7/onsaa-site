@@ -33,8 +33,10 @@ const {
   <section class="page-shell">
     <div class="inner-shell">
       <section class="page-header">
-        <h1>Local Events</h1>
+        <h1>Attend a Rally!</h1>
       </section>
+
+      <p>Find local rallies, picket lines, and events scheduled for the November 5th strike action.</p>
 
       <section class="map-section">
         <div class="map-wrap">
@@ -124,12 +126,12 @@ const {
 
           const events = allItems.filter(item => {
             const d = item.date;
-            if (!d) return false;
+            // if (!d) return false;
             const dateStr = (d instanceof Date)
               ? d.toISOString().slice(0, 10)
               : String(d).slice(0, 10);
             return dateStr === TARGET_DATE;
-          });
+          }); 
 
           if (!events.length) {
             statusEl.textContent = `No events found for ${TARGET_DATE}.`;
@@ -148,12 +150,18 @@ const {
               lng = coords.lon;
             }
 
+            // query search string 
+            queryString = ev.address.replace(/(, )| /g, '%2C');
+
+            const mapContainer = document.getElementById("events-map");
+            const baseFontSize = parseFloat(getComputedStyle(mapContainer).fontSize); // e.g., 14
+            const iconSizePx = Math.round(baseFontSize * 2.5); // ~2.5em total hitbox
             const marker = L.marker([lat, lng], {
               icon: L.divIcon({
                 html: `<div class="event-dot"></div>`,
                 className: "event-dot-wrap",
-                iconSize: L.point(12, 12),
-                iconAnchor: L.point(6, 6),
+                iconSize: L.point(iconSizePx, iconSizePx),
+                iconAnchor: L.point(iconSizePx / 2, iconSizePx / 2),
               }),
             });
 
@@ -161,7 +169,8 @@ const {
               <div class="leaflet-popup-custom">
                 <h2>${ev.event_name || "Event"}</h2>
                 <p>${ev.description || ""}</p>
-                <small>${ev.address || ""}</small><br>
+                <small>${String(ev.time) + ", " || ""}</small>
+                <small><a href="https://www.google.com/maps/search/?api=1&query=${queryString}" target="_blank">${ev.address || ""}</a></small><br>
                 ${ev.url ? `<a href="${ev.url}" target="_blank" class="popup-link">Details</a>` : ""}
               </div>
             `;
@@ -374,17 +383,31 @@ const {
       text-decoration: underline;
     }
 
+    #events-map {
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 10, 10, 0.6);
+      font-size: clamp(12px, 1.5vw, 18px); 
+    }
+
     .event-dot-wrap {
       background: transparent;
       border: none;
+      padding: 0.75em;  
+      margin: -0.75em;
     }
 
     .event-dot {
-      width: 10px;
-      height: 10px;
+      width: 0.75em;
+      height: 0.75em;
       border-radius: 50%;
       background: #e13434;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3);
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .event-dot-wrap:hover .event-dot {
+      transform: scale(1.25);
+      box-shadow: 0 0 0 0.25em rgba(255, 59, 48, 0.6);
     }
   </style>
 </Layout>
