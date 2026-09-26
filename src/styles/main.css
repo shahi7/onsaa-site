@@ -1,5 +1,5 @@
 :root {
-  --accent: #ff3b30;
+  --accent: #fe291d;
   --accent-dark: #8f0f14;
   --accent-soft: rgba(255, 59, 48, 0.16);
   --text: #edfff8;
@@ -314,7 +314,9 @@ body {
 
 .content {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 100dvh;
   padding: 4rem 2rem 2rem 6rem;
   overflow: visible;
