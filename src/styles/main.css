@@ -1462,3 +1462,27 @@ body {
     overflow: hidden;
   }
 }
+
+/* :root {
+  --bg: #000000 !important;
+  --text: #efeaea !important;
+  --muted: rgba(209, 152, 152, 0.75) !important;
+  --shadow: rgba(226, 179, 179, 0.15) !important;
+  --line: rgba(168, 118, 118, 0.12) !important;
+}
+
+body,
+.page,
+.content {
+  background: #000000 !important;
+  color: #000000 !important;
+}
+
+.countdown-card,
+.side-tabs a,
+.menu-toggle,
+.signature-panel {
+  background: rgba(72, 72, 72, 0.9) !important;
+  color: #060000 !important;
+  border-color: rgba(0, 0, 0, 0.15) !important;
+} */
