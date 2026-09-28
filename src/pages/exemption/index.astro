@@ -392,7 +392,6 @@ import {
     const browseLoader = document.getElementById("browse-loader");
     const browseContent = document.getElementById("browse-content");
     const institutionsList = document.getElementById("institutions-list");
-    const schoolwideList = document.getElementById("schoolwide-content");
 
     const tabBtns = document.querySelectorAll(".tab-btn");
     const tabBrowse = document.getElementById("tab-browse");
@@ -756,19 +755,6 @@ import {
 
       const block = header.closest(".institution-block");
       const content = block.querySelector(".institution-content");
-      const chevron = block.querySelector(".chevron");
-
-      const isOpen = block.classList.toggle("open");
-      content.style.display = isOpen ? "block" : "none";
-      chevron.textContent = isOpen ? "▼" : "▶";
-    });
-
-    schoolwideList.addEventListener("click", (e) => {
-      const header = e.target.closest(".institution-header");
-      if (!header) return;
-
-      const block = header.closest(".institution-dropdown");
-      const content = block.querySelector(".schoolwide-content");
       const chevron = block.querySelector(".chevron");
 
       const isOpen = block.classList.toggle("open");
