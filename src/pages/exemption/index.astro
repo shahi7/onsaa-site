@@ -23,6 +23,9 @@ import {
       <p class="intro">
         Browse academic exemptions by institution and course, or submit one if you are a professor or TA.
       </p>
+      <p class="intro">
+        Interested in advocating for exemption at your school? Check out our <a href="../resource-guides/index.html">guide</a>.
+      </p>
 
       <div class="tabs">
         <button class="tab-btn active" data-tab="browse">Browse</button>
@@ -32,7 +35,7 @@ import {
 
       <div id="tab-browse" class="tab-content active">
         <p class="checkbox-label">
-          ⓘ ONSAA is not responsible for incorrect submissions. Please contact your
+          <span class="normal-info-glyph" aria-hidden="true">ⓘ</span> ONSAA is not responsible for incorrect submissions. Please contact your
           instructor or check for an announcement to verify submissions.
         </p>
 
@@ -65,7 +68,26 @@ import {
               <div class="institution-block" style="margin-bottom: 12px;">
                 <div class="institution-header" style="display: flex; flex-direction: column;">
                   <span class="institution-name">York University</span>
-                  <p>ⓘ All York University assessments, lectures, and tutorials will be exempted on November 5th, as per the Senate motion passed on September 24th, 2026.</p>
+                  <p><span class="normal-info-glyph" aria-hidden="true">ⓘ</span> All York University assessments, lectures, and tutorials will be exempted on November 5th, as per the Senate motion passed on September 24th, 2026.</p>
+                </div>
+              </div>
+              <div class="institution-block" style="margin-bottom: 12px;">
+                <div class="institution-header" style="display: flex; flex-direction: column;">
+                  <span class="institution-name">University of Toronto</span>
+                  <p>
+                    <span class="normal-info-glyph" aria-hidden="true">ⓘ</span> The University of Toronto Faculty Association has <a href="https://www.utfa.org/content/student-strike-november-5-2026" target="_blank" rel="noopener noreferrer">announced</a> support
+                    for the November 5 student strike. 
+                    
+                  </p>
+                </div>
+              </div>
+
+              <div class="institution-block" style="margin-bottom: 12px;">
+                <div class="institution-header" style="display: flex; flex-direction: column;">
+                  <span class="institution-name">McMaster University</span>
+                  <p>
+                    <span class="normal-info-glyph" aria-hidden="true">ⓘ</span> On October 7th, McMaster Senate approved an academic exemption for November 5.
+                  </p>
                 </div>
               </div>
             </div>
@@ -110,7 +132,7 @@ import {
           <h2>Submit exemptions for your classes</h2>
           <p class="intro">
             Verified instructors can submit exemptions for their courses.<br>
-            ⓘ All submissions will be admin-reviewed. Please ensure you submit correct information.
+            <span class="normal-info-glyph" aria-hidden="true">ⓘ</span> All submissions will be admin-reviewed. Please ensure you submit correct information.
           </p>
           <h2>Verify your institutional email</h2>
           <form id="verify-form">
@@ -130,7 +152,7 @@ import {
         <div id="submit-step" style="display:none;">
           <h2>Submit academic exemption</h2>
           <p class="intro">
-            ⓘ All submissions will be admin-reviewed. Please ensure you submit correct information.
+            <span class="normal-info-glyph" aria-hidden="true">ⓘ</span> All submissions will be admin-reviewed. Please ensure you submit correct information.
           </p>
           <form id="exemption-form">
             <label for="institution">Institution</label>
@@ -338,7 +360,7 @@ import {
             <div id="instructor-contact" style="display:none;">
               <label for="instructor_contact">Please provide the relevant instructor's email:</label>
               <input id="instructor_contact" name="instructor_contact" type="text"/>
-              <p class="institution-status">ⓘ Reports are manually reviewed and verified. If you are the instructor, we recommend emailing us directly at <a href="mailto:on.students.against.austerity@gmail.com">on.students.against.austerity@gmail.com</a></p>
+              <p class="institution-status"><span class="normal-info-glyph" aria-hidden="true">ⓘ</span> Reports are manually reviewed and verified. If you are the instructor, we recommend emailing us directly at <a href="mailto:on.students.against.austerity@gmail.com">on.students.against.austerity@gmail.com</a></p>
               <br>
               <p id="email-status" class="status"></p>
             </div>
@@ -1210,7 +1232,7 @@ import {
       } else if (!isValidSelection) {
         institutionInput.value = "";
         institutionIdInput.value = "";
-        institutionStatus.textContent = "ⓘ Please choose an institution from the list.";
+        institutionStatus.textContent = "Please choose an institution from the list.";
       }
     });
 
@@ -1227,7 +1249,7 @@ import {
       if (!fullNameRegex.test(query)) {
         isNameValid = false;
         if (query.length > 0) {
-          nameStatus.textContent = "ⓘ Please enter your full name (first and last name).";
+          nameStatus.textContent = "Please enter your full name (first and last name).";
           nameStatus.className = "status error";
         } else {
           nameStatus.textContent = "";
@@ -1252,7 +1274,7 @@ import {
       if (!fullNameRegex.test(query)) {
         isNameValid = false;
         nameInput.value = "";
-        nameStatus.textContent = "ⓘ Please enter your full name (first and last name).";
+        nameStatus.textContent = "Please enter your full name (first and last name).";
         nameStatus.className = "status error";
       } else {
         isNameValid = true;
@@ -1318,6 +1340,11 @@ import {
   </script>
 
   <style is:global>
+    a {
+      color: #fff;
+      text-decoration: underline;
+    }
+
     #tab-report h1 {
       font-size: 1.4rem;
       margin: 0 0 8px;
@@ -1990,6 +2017,16 @@ import {
       color: rgba(255, 255, 255, 0.8);
       font-size: 0.9rem;
       line-height: 1.4;
+    }
+
+    .normal-info-glyph {
+      display: inline-block;
+      margin-right: 0.25em;
+      font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+      font-size: 1.2em;
+      font-weight: 400;
+      line-height: 1;
+      vertical-align: -0.04em;
     }
   </style>
 </Layout>
